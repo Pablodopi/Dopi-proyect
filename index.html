@@ -159,7 +159,6 @@ body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);min-he
   <button class="tab" onclick="switchTab('rent',this)">📊 Rentabilidad</button>
   <button class="tab" onclick="switchTab('recetario',this)">📖 Recetario</button>
   <button class="tab" onclick="switchTab('extras',this)">🍫 Frostings & Dips</button>
-  <button class="tab" onclick="switchTab('registro',this)">🏭 Registro de Producción</button>
 </div>
 
 <!-- ══ TAB RECETA ══ -->
@@ -489,153 +488,6 @@ body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);min-he
 
 </div>
 
-<!-- ══ TAB REGISTRO DE PRODUCCIÓN ══ -->
-<div class="panel" id="panel-registro">
-
-  <!-- KPIs -->
-  <div class="kpi-strip" style="grid-template-columns:repeat(4,1fr)">
-    <div class="kpi"><div class="kpi-label">Lotes hoy</div><div class="kv rosa" id="k-lotes-hoy">0</div><div class="kpi-sub">registros del día</div></div>
-    <div class="kpi"><div class="kpi-label">Unidades hoy</div><div class="kv naranja" id="k-unidades-hoy">0</div><div class="kpi-sub">cookies producidas</div></div>
-    <div class="kpi"><div class="kpi-label">Masa total hoy</div><div class="kv amber" id="k-masa-total">0 kg</div><div class="kpi-sub">producida hoy</div></div>
-    <div class="kpi"><div class="kpi-label">Total lotes</div><div class="kv verde" id="k-lotes-total">0</div><div class="kpi-sub">en historial</div></div>
-  </div>
-
-  <!-- FORM -->
-  <div class="card">
-    <div class="card-title">Registrar nuevo lote</div>
-
-    <!-- fila 1: receta + fecha + operario -->
-    <div class="reg-grid reg-cols-3" style="margin-bottom:12px">
-      <div class="reg-field">
-        <label class="reg-label">Receta</label>
-        <select id="reg-receta" class="reg-select" onchange="regRecetaChange()">
-          <option value="">— Seleccionar —</option>
-          <option value="dopi-clasica">🍪 DOPI Clásica</option>
-          <option value="dopi-red-velvet">❤️ DOPI Red Velvet</option>
-          <option value="dopi-brownie">🍫 DOPI Brownie</option>
-          <option value="dopi-limon">🍋 DOPI Limón</option>
-          <option value="dopi-doble-chocolate">🍫 DOPI Doble Chocolate</option>
-          <option value="dopi-fries-clasica">🍟 DOPI Fries Clásica</option>
-          <option value="dopi-fries-redvelvet">🍟 DOPI Fries Red Velvet</option>
-          <option value="dopi-fries-chocolate">🍟 DOPI Fries Chocolate</option>
-          <option value="dopi-oreo">⚫ DOPI Oreo</option>
-          <option value="dopi-lotus">🌸 DOPI Lotus</option>
-          <option value="dopi-kinder">🍫 DOPI Kinder</option>
-          <option value="dopi-chocolate-oscura">🍫 DOPI Chocolate Oscura</option>
-          <option value="dopi-tiramisu">☕ DOPI Tiramisú</option>
-          <option value="dopi-halloween">🎃 DOPI Halloween</option>
-        </select>
-      </div>
-      <div class="reg-field">
-        <label class="reg-label">Fecha de producción</label>
-        <input type="date" id="reg-fecha" class="reg-input" onchange="regFechaChange()">
-      </div>
-      <div class="reg-field">
-        <label class="reg-label">Operario</label>
-        <input type="text" id="reg-operario" class="reg-input" placeholder="Nombre del operario">
-      </div>
-    </div>
-
-    <!-- fila 2: masa + unidades + peso -->
-    <div class="reg-grid reg-cols-3" style="margin-bottom:12px">
-      <div class="reg-field">
-        <label class="reg-label">Masa producida (kg)</label>
-        <input type="number" id="reg-masa" class="reg-input" step="0.01" min="0.01" placeholder="ej. 2.5">
-      </div>
-      <div class="reg-field">
-        <label class="reg-label">Unidades obtenidas</label>
-        <input type="number" id="reg-unidades" class="reg-input" step="1" min="1" placeholder="ej. 48">
-      </div>
-      <div class="reg-field">
-        <label class="reg-label">Peso por unidad (g)</label>
-        <input type="number" id="reg-peso" class="reg-input" step="0.1" min="1" placeholder="ej. 50">
-      </div>
-    </div>
-
-    <!-- fila 3: conservación + caducidad (editable) -->
-    <div class="reg-grid reg-cols-2" style="margin-bottom:14px">
-      <div class="reg-field">
-        <label class="reg-label">Tipo de conservación</label>
-        <select id="reg-conservacion" class="reg-select" onchange="regConservChange()">
-          <option value="fresco7">🌡️ Fresco · 7 días</option>
-          <option value="congelado60">❄️ Congelado porcionado · 60 días</option>
-          <option value="congelado90">❄️ Congelado porcionado · 90 días</option>
-          <option value="congelado120">❄️ Congelado masa · 120 días</option>
-          <option value="manual">✏️ Caducidad manual</option>
-        </select>
-      </div>
-      <div class="reg-field">
-        <label class="reg-label">Fecha de caducidad <span style="font-weight:400;color:var(--muted2);letter-spacing:0;text-transform:none">(editable)</span></label>
-        <input type="date" id="reg-caducidad-date" class="reg-input" oninput="regCaducidadManual()">
-      </div>
-    </div>
-
-    <!-- preview lote -->
-    <div id="reg-preview" style="display:none;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:14px">
-      <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">
-        <div>
-          <div style="font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-family:'Inter',sans-serif;margin-bottom:4px">Nº de Lote</div>
-          <div id="reg-lote-num" style="font-family:'Inter',sans-serif;font-size:20px;font-weight:800;color:var(--rosa)">—</div>
-        </div>
-        <div>
-          <div style="font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-family:'Inter',sans-serif;margin-bottom:4px">Caducidad</div>
-          <div id="reg-cad-preview" style="font-family:'Inter',sans-serif;font-size:16px;font-weight:700;color:var(--naranja)">—</div>
-        </div>
-        <div>
-          <div style="font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-family:'Inter',sans-serif;margin-bottom:4px">Conservación</div>
-          <div id="reg-conserv-preview" style="font-family:'Inter',sans-serif;font-size:14px;font-weight:700;color:var(--verde)">—</div>
-        </div>
-        <div>
-          <div style="font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-family:'Inter',sans-serif;margin-bottom:4px">Días restantes</div>
-          <div id="reg-dias-preview" style="font-family:'Inter',sans-serif;font-size:16px;font-weight:700;color:var(--text)">—</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- notas -->
-    <div class="reg-field" style="margin-bottom:14px">
-      <label class="reg-label">Notas / incidencias</label>
-      <textarea id="reg-notas" class="reg-textarea" rows="2" placeholder="Observaciones opcionales…"></textarea>
-    </div>
-
-    <div style="display:flex;align-items:center;gap:10px">
-      <button class="btn-p" onclick="guardarLote()" id="btn-guardar">🏭 Registrar Lote</button>
-      <span id="reg-msg" style="font-size:12px;font-family:'Inter',sans-serif;font-weight:600"></span>
-    </div>
-  </div>
-
-  <!-- HISTORY TABLE -->
-  <div class="card" style="padding:0">
-    <div style="padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)">
-      <div class="card-title" style="margin-bottom:0">Historial de Lotes</div>
-      <span id="reg-count" style="font-size:11px;color:var(--muted);font-family:'Inter',sans-serif"></span>
-    </div>
-    <div style="overflow-x:auto">
-      <table class="tbl">
-        <thead>
-          <tr>
-            <th>Nº Lote</th>
-            <th>Receta</th>
-            <th>Fecha prod.</th>
-            <th class="r">Masa kg</th>
-            <th class="r">Uds</th>
-            <th class="r">g/ud</th>
-            <th>Conservación</th>
-            <th>Caducidad</th>
-            <th>Días rest.</th>
-            <th>Operario</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody id="reg-tbody">
-          <tr><td colspan="11" style="text-align:center;padding:32px;color:var(--muted);font-family:'Inter',sans-serif;font-size:13px">Sin registros aún</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-</div>
-
 <style>
 /* ── RECETARIO STYLES ── */
 .rb-field{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:9px;color:var(--text);font-family:'Syne',sans-serif;font-size:13px;padding:10px 13px;outline:none;transition:border-color .15s}
@@ -689,20 +541,6 @@ body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);min-he
 .rb-warn-step .rb-step-num{background:var(--naranja)}
 .rb-critical-step .rb-step-num{background:#ef4444}
 @media(max-width:600px){.rb-prod-strip{grid-template-columns:1fr 1fr}}
-
-/* ── REGISTRO DE PRODUCCIÓN ── */
-.reg-grid{display:grid;gap:12px}
-.reg-cols-3{grid-template-columns:repeat(3,1fr)}
-.reg-cols-2{grid-template-columns:repeat(2,1fr)}
-.reg-field{display:flex;flex-direction:column;gap:5px}
-.reg-label{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-family:'Inter',sans-serif}
-.reg-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:9px;color:var(--text);font-family:'Inter',sans-serif;font-size:15px;font-weight:600;padding:10px 13px;outline:none;transition:border-color .18s,box-shadow .18s}
-.reg-input:focus{border-color:var(--rosa);box-shadow:0 0 0 3px rgba(247,37,133,0.1);background:#fff}
-.reg-select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:9px;color:var(--text);font-family:'Inter',sans-serif;font-size:14px;font-weight:600;padding:10px 13px;outline:none;cursor:pointer;transition:border-color .18s}
-.reg-select:focus{border-color:var(--rosa);box-shadow:0 0 0 3px rgba(247,37,133,0.1);background:#fff}
-.reg-textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:9px;color:var(--text);font-family:'Inter',sans-serif;font-size:13px;padding:10px 13px;outline:none;resize:vertical;transition:border-color .18s}
-.reg-textarea:focus{border-color:var(--rosa);box-shadow:0 0 0 3px rgba(247,37,133,0.1);background:#fff}
-@media(max-width:640px){.reg-cols-3,.reg-cols-2{grid-template-columns:1fr 1fr}}
 </style>
 
 <script>
@@ -1322,6 +1160,29 @@ horneado:'HORNEAR SIEMPRE DESDE CONGELADO — nunca descongelar antes.\nConvenci
     ],
     tecnica:'CACAO TAMIZADO obligatorio junto con la harina. Grumos de cacao no desaparecen al hornear.\nVainilla 12ml — potencia el perfil de cacao, no reducir.\nLevadura 3g (no 4g) — el cacao interactúa con los agentes leudantes.\n\nPROCESO:\n1. Tamizar harina + cacao + bicarbonato + levadura + sal juntos. Reservar.\n2. Cremado: mantequilla FRÍA en cubos. Vel.2→1min · Vel.4→3min · Vel.6→2min. Resultado arenoso. La masa oscura dificulta ver el cremado — controlar por tiempo.\n3. Huevos uno a uno vel.2, luego vainilla. Vel.4→45seg.\n4. Harina+cacao vel.1 mínima, 30–45seg. PARAR al integrar.\n5. Chips blancos + chunks negros a mano, 10–15 pliegues.\n6. Cold rest nevera mínimo 48h.\n7. Porcionar 140g. Bola alta. Presionar chips extra encima antes de congelar para contraste visual.',
     horneado:'Unox Domenica ventilado: 163°C 10–13min desde congelado.\nSin referencia visual de dorado — fijarse en bordes firmes al tacto.\nReposo 10min en bandeja antes de mover.'
+  }
+,
+  {
+    id:'dopi-canela-choco-blanco', nombre:'Cookie Canela & Chocolate Blanco — v1.0',
+    desc:'Masa especiada con canela integrada y chips de chocolate blanco Callebaut W2. Perfil cálido y aromático, contraste dulce del chocolate blanco. Interior chewy.',
+    preset:true,
+    ings:[
+      {grupo:'Húmedos',nombre:'Mantequilla sin sal (fría, cubos 2cm)',cantidad:225,unidad:'g'},
+      {grupo:'Húmedos',nombre:'Azúcar moreno (compacto)',cantidad:165,unidad:'g'},
+      {grupo:'Húmedos',nombre:'Azúcar blanco granulado',cantidad:65,unidad:'g'},
+      {grupo:'Húmedos',nombre:'Huevos L enteros',cantidad:2,unidad:'uds'},
+      {grupo:'Húmedos',nombre:'Extracto de vainilla pura',cantidad:12,unidad:'ml'},
+      {grupo:'Secos',nombre:'Harina de trigo (W170–200)',cantidad:390,unidad:'g'},
+      {grupo:'Secos',nombre:'Maizena (almidón de maíz)',cantidad:14,unidad:'g'},
+      {grupo:'Secos',nombre:'Canela en polvo',cantidad:12,unidad:'g'},
+      {grupo:'Secos',nombre:'Bicarbonato sódico',cantidad:5,unidad:'g'},
+      {grupo:'Secos',nombre:'Levadura química',cantidad:4,unidad:'g'},
+      {grupo:'Secos',nombre:'Sal fina (Maldon molida)',cantidad:8,unidad:'g'},
+      {grupo:'Mix-ins',nombre:'Chips chocolate blanco (Callebaut W2)',cantidad:180,unidad:'g'},
+      {grupo:'Mix-ins',nombre:'Sal en escamas Maldon (acabado)',cantidad:2,unidad:'g'},
+    ],
+    tecnica:'Mismo proceso base que la Clásica — el obrador no necesita aprender nada nuevo.\nCanela va con los secos — tamizar junto con harina, maizena, bicarbonato, levadura y sal.\nAzúcar moreno alto (48.7%) — compensa el efecto secante de la canela, da interior chewy.\nMaizena 14g — abranda el gluten, textura más tierna.\n\nPROCESO:\n1. Secos: mezclar harina + maizena + canela + bicarbonato + levadura + sal. Reservar.\n2. Cremado: mantequilla FRÍA en cubos. Vel.2→1min · Vel.4→3min · Vel.6→2min. Resultado arenoso.\n3. Huevos uno a uno vel.2, luego vainilla. Vel.4→45seg.\n4. Harina vel.1 mínima, 30–45seg. PARAR al integrar.\n5. Chips chocolate blanco a mano, 10–15 pliegues.\n6. Cold rest nevera mínimo 48h.\n7. Porcionar 140g. Bola alta.',
+    horneado:'Unox Domenica ventilado: 163°C 10–13min desde congelado.\nBordes dorados y secos, centro brillante y ligeramente underdone.\nReposo 10min en bandeja antes de mover.'
   }
 ,
   {
@@ -2028,253 +1889,7 @@ function exLoad(){
     +stepsHtml+notaHtml;
 }
 
-
-/* ══ REGISTRO DE PRODUCCIÓN — localStorage ══ */
-const DOPI_LS_KEY = 'dopi_lotes_v1';
-let regLotesCache = [];
-
-const CONSERV_PRESETS = {
-  fresco7:      { dias: 7,   label: '\u{1F321}️ Fresco · 7 días' },
-  congelado60:  { dias: 60,  label: '❄️ Congelado porcionado · 60 días' },
-  congelado90:  { dias: 90,  label: '❄️ Congelado porcionado · 90 días' },
-  congelado120: { dias: 120, label: '❄️ Congelado masa · 120 días' },
-  manual:       { dias: null, label: 'Manual' }
-};
-
-function lsLoad(){
-  try { return JSON.parse(localStorage.getItem(DOPI_LS_KEY) || '[]'); }
-  catch(e){ return []; }
-}
-
-function lsSave(lotes){
-  try { localStorage.setItem(DOPI_LS_KEY, JSON.stringify(lotes)); } catch(e){}
-}
-
-function addDays(isoDate, n){
-  const d = new Date(isoDate + 'T12:00:00');
-  d.setDate(d.getDate() + n);
-  return d.toISOString().split('T')[0];
-}
-
-function fmtDateHuman(isoDate){
-  if(!isoDate) return '—';
-  return new Date(isoDate + 'T12:00:00').toLocaleDateString('es-ES', {day:'2-digit', month:'2-digit', year:'numeric'});
-}
-
-function diasRestantes(isoDate){
-  if(!isoDate) return null;
-  const now = new Date();
-  now.setHours(0,0,0,0);
-  const cad = new Date(isoDate + 'T12:00:00');
-  return Math.round((cad - now) / 86400000);
-}
-
-function fmtDate8(dateStr){
-  const d = new Date(dateStr + 'T12:00:00');
-  return '' + d.getFullYear()
-    + String(d.getMonth()+1).padStart(2,'0')
-    + String(d.getDate()).padStart(2,'0');
-}
-
-function nextLoteNum(fechaISO, existingLotes){
-  const d8 = fmtDate8(fechaISO);
-  const datePart = d8.slice(0,4)+'-'+d8.slice(4,6)+'-'+d8.slice(6,8);
-  const sameDay = existingLotes.filter(l => l.fechaISO && l.fechaISO.startsWith(datePart));
-  return 'DOPI-' + d8 + '-' + String(sameDay.length + 1).padStart(3,'0');
-}
-
-function regRecetaChange(){
-  const rec = document.getElementById('reg-receta').value;
-  if(rec){
-    const conservSel = document.getElementById('reg-conservacion');
-    if(rec.includes('fries') || rec === 'dopi-brownie'){
-      conservSel.value = 'congelado90';
-    } else {
-      conservSel.value = 'fresco7';
-    }
-    regConservChange();
-  }
-  updateRegPreview();
-}
-
-function regFechaChange(){
-  regConservChange();
-  updateRegPreview();
-}
-
-function regConservChange(){
-  const fecha = document.getElementById('reg-fecha').value;
-  const conservKey = document.getElementById('reg-conservacion').value;
-  const preset = CONSERV_PRESETS[conservKey];
-  if(fecha && preset && preset.dias !== null){
-    document.getElementById('reg-caducidad-date').value = addDays(fecha, preset.dias);
-  }
-  updateRegPreview();
-}
-
-function regCaducidadManual(){
-  updateRegPreview();
-}
-
-function updateRegPreview(){
-  const rec = document.getElementById('reg-receta').value;
-  const fecha = document.getElementById('reg-fecha').value;
-  const cadISO = document.getElementById('reg-caducidad-date').value;
-  const conservKey = document.getElementById('reg-conservacion').value;
-
-  if(!rec || !fecha){
-    document.getElementById('reg-preview').style.display = 'none';
-    return;
-  }
-
-  const loteNum = nextLoteNum(fecha, regLotesCache);
-  const preset = CONSERV_PRESETS[conservKey];
-  const dias = diasRestantes(cadISO);
-
-  document.getElementById('reg-lote-num').textContent = loteNum;
-  document.getElementById('reg-cad-preview').textContent = cadISO ? fmtDateHuman(cadISO) : '—';
-  document.getElementById('reg-conserv-preview').textContent = preset ? preset.label : '—';
-  document.getElementById('reg-dias-preview').textContent = dias !== null
-    ? (dias > 0 ? dias + ' días' : (dias === 0 ? 'Caduca hoy' : 'VENCIDO'))
-    : '—';
-  document.getElementById('reg-preview').style.display = '';
-}
-
-function guardarLote(){
-  const recetaId   = document.getElementById('reg-receta').value;
-  const fechaISO   = document.getElementById('reg-fecha').value;
-  const masaKg     = parseFloat(document.getElementById('reg-masa').value);
-  const unidades   = parseInt(document.getElementById('reg-unidades').value);
-  const pesoGramos = parseFloat(document.getElementById('reg-peso').value);
-  const operario   = document.getElementById('reg-operario').value.trim();
-  const notas      = document.getElementById('reg-notas').value.trim();
-  const cadISO     = document.getElementById('reg-caducidad-date').value;
-  const conservKey = document.getElementById('reg-conservacion').value;
-  const msgEl      = document.getElementById('reg-msg');
-
-  if(!recetaId){ msgEl.style.color='var(--amarillo)'; msgEl.textContent='⚠️ Selecciona una receta'; return; }
-  if(!fechaISO){ msgEl.style.color='var(--amarillo)'; msgEl.textContent='⚠️ Indica la fecha de producción'; return; }
-  if(!masaKg || masaKg<=0){ msgEl.style.color='var(--amarillo)'; msgEl.textContent='⚠️ Masa inválida'; return; }
-  if(!unidades || unidades<1){ msgEl.style.color='var(--amarillo)'; msgEl.textContent='⚠️ Unidades inválidas'; return; }
-  if(!cadISO){ msgEl.style.color='var(--amarillo)'; msgEl.textContent='⚠️ Indica la fecha de caducidad'; return; }
-
-  const recetaOpts = document.getElementById('reg-receta').options;
-  const recetaNombre = recetaOpts[recetaOpts.selectedIndex].text;
-  const preset = CONSERV_PRESETS[conservKey];
-  const lotes = lsLoad();
-  const loteNum = nextLoteNum(fechaISO, lotes);
-  const dias = diasRestantes(cadISO);
-
-  const doc = {
-    _id: Date.now() + '-' + Math.random().toString(36).slice(2,7),
-    loteNum, recetaId, recetaNombre,
-    masaKg, unidades,
-    pesoGramos: pesoGramos || null,
-    fechaISO,
-    fechaHuman: fmtDateHuman(fechaISO),
-    caducidadISO: cadISO,
-    caducidadHuman: fmtDateHuman(cadISO),
-    caducidadDias: dias,
-    conservacion: preset ? preset.label : conservKey,
-    conservacionKey: conservKey,
-    operario: operario || 'Sin especificar',
-    notas: notas || '',
-    creadoEn: new Date().toISOString()
-  };
-
-  lotes.unshift(doc);
-  lsSave(lotes);
-  renderLotes(lotes);
-
-  msgEl.style.color = 'var(--verde)';
-  msgEl.textContent = '✅ Lote ' + loteNum + ' registrado';
-
-  // reset form (keep operario and conservacion)
-  document.getElementById('reg-receta').value = '';
-  document.getElementById('reg-masa').value = '';
-  document.getElementById('reg-unidades').value = '';
-  document.getElementById('reg-peso').value = '';
-  document.getElementById('reg-notas').value = '';
-  document.getElementById('reg-caducidad-date').value = '';
-  document.getElementById('reg-preview').style.display = 'none';
-  setTimeout(function(){ msgEl.textContent=''; }, 5000);
-}
-
-function renderLotes(lotes){
-  regLotesCache = lotes;
-  const today = new Date().toISOString().split('T')[0];
-  const hoy = lotes.filter(function(l){ return l.fechaISO === today; });
-  const masaHoy = hoy.reduce(function(s,l){ return s+(l.masaKg||0); }, 0);
-  const unidadesHoy = hoy.reduce(function(s,l){ return s+(l.unidades||0); }, 0);
-
-  document.getElementById('k-lotes-hoy').textContent = hoy.length;
-  document.getElementById('k-unidades-hoy').textContent = unidadesHoy;
-  document.getElementById('k-masa-total').textContent = masaHoy.toFixed(2)+' kg';
-  document.getElementById('k-lotes-total').textContent = lotes.length;
-  document.getElementById('reg-count').textContent = lotes.length
-    + ' lote' + (lotes.length!==1?'s':'')
-    + ' registrado' + (lotes.length!==1?'s':'');
-
-  const tbody = document.getElementById('reg-tbody');
-  if(!lotes.length){
-    tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:32px;color:var(--muted);font-size:13px">Sin registros aún</td></tr>';
-    return;
-  }
-
-  tbody.innerHTML = lotes.map(function(l){
-    const dias = diasRestantes(l.caducidadISO);
-    const isExpired = dias !== null && dias < 0;
-    const isWarn    = dias !== null && dias >= 0 && dias <= 3;
-    const cadBadge = isExpired
-      ? '<span class="badge b-bad">' + (l.caducidadHuman||'—') + '</span>'
-      : isWarn
-        ? '<span class="badge b-warn">' + (l.caducidadHuman||'—') + '</span>'
-        : '<span class="badge b-ok">' + (l.caducidadHuman||'—') + '</span>';
-
-    const isCongelado = l.conservacion && l.conservacion.includes('Congelado');
-    const conservBadge = isCongelado
-      ? '<span class="badge" style="background:#dbeafe;color:#1d4ed8">' + l.conservacion + '</span>'
-      : '<span class="badge b-ok">' + (l.conservacion||'—') + '</span>';
-
-    const diasTxt = dias === null ? '—'
-      : dias < 0 ? '<span style="color:var(--rosa);font-weight:700">VENCIDO</span>'
-      : dias === 0 ? '<span style="color:var(--amarillo);font-weight:700">Hoy</span>'
-      : '<span style="color:var(--verde);font-weight:700">' + dias + 'd</span>';
-
-    const delBtn = '<button class="btn-del" onclick="deleteLote(\''+l._id+'\')" title="Eliminar">✕</button>';
-    return '<tr>'
-      + '<td style="font-family:Inter,sans-serif;font-weight:700;font-size:12px;color:var(--rosa);white-space:nowrap">' + (l.loteNum||'—') + '</td>'
-      + '<td style="font-size:13px;font-weight:600;white-space:nowrap">' + (l.recetaNombre||'—') + '</td>'
-      + '<td style="font-family:Inter,sans-serif;font-size:13px;white-space:nowrap">' + (l.fechaHuman||l.fechaISO||'—') + '</td>'
-      + '<td class="r">' + (l.masaKg||0).toFixed(2) + '</td>'
-      + '<td class="r">' + (l.unidades||0) + '</td>'
-      + '<td class="r">' + (l.pesoGramos ? l.pesoGramos.toFixed(1)+' g' : '—') + '</td>'
-      + '<td>' + conservBadge + '</td>'
-      + '<td>' + cadBadge + '</td>'
-      + '<td style="text-align:center">' + diasTxt + '</td>'
-      + '<td style="font-size:12px;color:var(--muted);white-space:nowrap">' + (l.operario||'—') + '</td>'
-      + '<td>' + delBtn + '</td>'
-      + '</tr>';
-  }).join('');
-}
-
-function deleteLote(id){
-  if(!confirm('¿Eliminar este lote del registro?')) return;
-  const lotes = lsLoad().filter(function(l){ return l._id !== id; });
-  lsSave(lotes);
-  renderLotes(lotes);
-}
-
-function initDb(){
-  // localStorage — no async needed
-  const todayISO = new Date().toISOString().split('T')[0];
-  const fechaEl = document.getElementById('reg-fecha');
-  if(fechaEl && !fechaEl.value) fechaEl.value = todayISO;
-  renderLotes(lsLoad());
-}
-
 exInitSelector();
-initDb();
 </script>
 </body>
 </html
