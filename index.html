@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DOPI — Producción & Costes</title>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js"></script>
 <style>
 :root {
   --rosa: #F72585;
@@ -395,6 +396,7 @@ body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);min-he
         <button class="btn-p" onclick="rbNew()">+ Nueva receta</button>
         <button class="btn-s" onclick="rbEdit()">✏ Editar</button>
         <button class="btn-s" id="rb-del-btn" onclick="rbDelete()" style="color:#ef4444;border-color:#fca5a5">🗑 Eliminar</button>
+        <button class="btn-p" onclick="loteOpenModal()" style="background:var(--verde);border-color:var(--verde)">📦 Registrar lote</button>
       </div>
     </div>
   </div>
@@ -418,6 +420,60 @@ body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);min-he
   </div>
   <div id="rb-viewer">
     <!-- filled by JS -->
+  </div>
+
+  <!-- historial de lotes -->
+  <div id="rb-lotes-section" style="margin-top:4px"></div>
+
+  <!-- modal LOTE -->
+  <div id="lote-modal" style="display:none;position:fixed;inset:0;background:rgba(17,24,39,0.45);z-index:300;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px)">
+    <div style="background:#fff;border:1px solid var(--border);border-radius:16px;padding:28px;width:100%;max-width:520px;box-shadow:0 20px 60px rgba(0,0,0,0.14)">
+      <div style="font-size:18px;font-weight:800;margin-bottom:4px;color:var(--text)">📦 Registrar lote</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:20px" id="lote-modal-receta">—</div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+        <div class="field">
+          <label>Nº Lote</label>
+          <div class="iw"><input type="text" id="lote-num" class="rb-field" placeholder="Ej. LOTE-2024-001" style="font-size:14px;padding:10px 13px"></div>
+        </div>
+        <div class="field">
+          <label>Fecha de producción</label>
+          <div class="iw"><input type="date" id="lote-fecha" class="rb-field" style="font-size:14px;padding:10px 13px" oninput="loteCalcVenc()"></div>
+        </div>
+        <div class="field">
+          <label>Cantidad producida</label>
+          <div class="iw">
+            <input type="number" id="lote-qty" class="rb-field" placeholder="120" min="1" style="font-size:14px;padding:10px 46px 10px 13px">
+            <span class="iu">uds</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Días de vida útil</label>
+          <div class="iw">
+            <input type="number" id="lote-dias" class="rb-field" placeholder="7" min="1" style="font-size:14px;padding:10px 46px 10px 13px" oninput="loteCalcVenc()">
+            <span class="iu">días</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px">
+        <span style="font-size:22px">📅</span>
+        <div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-family:'Inter',sans-serif;margin-bottom:3px">Fecha de vencimiento</div>
+          <div style="font-size:18px;font-weight:800;color:var(--verde)" id="lote-venc-display">—</div>
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:20px">
+        <label>Notas (opcional)</label>
+        <input type="text" id="lote-notas" class="rb-field" placeholder="Ej. Cold rest completado. Masa lista para hornear." style="font-size:13px">
+      </div>
+
+      <div style="display:flex;gap:10px">
+        <button class="btn-s" style="flex:1" onclick="loteCloseModal()">Cancelar</button>
+        <button class="btn-p" style="flex:2;background:var(--verde);border-color:var(--verde)" onclick="loteSave()">Guardar lote</button>
+      </div>
+    </div>
   </div>
 
   <!-- modal nueva/editar receta -->
@@ -501,6 +557,19 @@ body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);min-he
 .rb-note-label{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-family:'Inter',sans-serif;margin-bottom:6px}
 .rb-note-text{font-size:13px;color:var(--text-mid);line-height:1.7;white-space:pre-wrap}
 .rb-ing-table{width:100%;border-collapse:collapse}
+/* ── LOTES ── */
+.lote-tbl{width:100%;border-collapse:collapse}
+.lote-tbl th{padding:8px 12px;text-align:left;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);background:var(--surface2);font-family:'Inter',sans-serif;white-space:nowrap}
+.lote-tbl th.r{text-align:right}
+.lote-tbl td{padding:10px 12px;font-size:13px;border-bottom:1px solid #f3f4f6;vertical-align:middle}
+.lote-tbl tr:last-child td{border-bottom:none}
+.lote-tbl td.num{font-family:'Inter',sans-serif;font-weight:700}
+.lote-tbl td.muted{color:var(--muted);font-size:12px}
+.lote-venc-ok{color:var(--verde);font-weight:700;font-family:'Inter',sans-serif}
+.lote-venc-warn{color:var(--amarillo);font-weight:700;font-family:'Inter',sans-serif}
+.lote-venc-bad{color:#ef4444;font-weight:700;font-family:'Inter',sans-serif}
+.lote-del-btn{background:none;border:none;color:var(--muted2);cursor:pointer;font-size:14px;padding:2px 6px;border-radius:6px;transition:color .15s}
+.lote-del-btn:hover{color:#ef4444}
 .rb-ing-table th{padding:8px 14px;text-align:left;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);background:var(--surface2);font-family:'Inter',sans-serif}
 .rb-ing-table th.r{text-align:right}
 .rb-ing-table td{padding:10px 14px;font-size:13px;border-bottom:1px solid #f3f4f6;vertical-align:middle}
@@ -1890,6 +1959,243 @@ function exLoad(){
 }
 
 exInitSelector();
+
+// ══════════════════════════════════════════════════════════════
+// REGISTRO DE LOTES — Supabase backend (multi-dispositivo)
+// ══════════════════════════════════════════════════════════════
+
+const _SB = supabase.createClient(
+  'https://yxjdtwuopnnvuoiwpujr.supabase.co',
+  'sb_publishable_dEn_CT3fVtFSfxUfyGKJsQ_AYVjoXtO'
+);
+
+// Días de vida útil por defecto según tipo de receta
+const LOTE_VIDA_UTIL = {
+  'dopi-clasica': 7, 'dopi-red-velvet': 7, 'dopi-brownie': 7,
+  'dopi-limon': 7, 'dopi-doble-chocolate': 7,
+  'dopi-tiramisu': 5,
+  'dopi-halloween': 5,
+  'dopi-canela-choco-blanco': 7,
+  'default': 7
+};
+
+// Genera Nº lote. Necesita contar los de Supabase → retorna Promise<string>
+async function loteGenNum(recetaId){
+  const cod = recetaId.replace('dopi-','').toUpperCase().replace(/-/g,'').substring(0,4);
+  const hoy = new Date();
+  const ymd = hoy.getFullYear().toString()
+    + String(hoy.getMonth()+1).padStart(2,'0')
+    + String(hoy.getDate()).padStart(2,'0');
+  let count = 0;
+  try {
+    const { count: c } = await _SB.from('lotes')
+      .select('*', { count: 'exact', head: true })
+      .like('lote_num', 'LOTE-'+cod+'-%');
+    count = c || 0;
+  } catch(e){}
+  return 'LOTE-'+cod+'-'+ymd+'-'+String(count+1).padStart(3,'0');
+}
+
+async function loteOpenModal(){
+  const id = document.getElementById('rb-selector')?.value;
+  const r  = recetas.find(x=>x.id===id);
+  if(!r) return;
+
+  document.getElementById('lote-modal-receta').textContent = r.nombre;
+
+  const hoy = new Date();
+  const yyyy = hoy.getFullYear();
+  const mm   = String(hoy.getMonth()+1).padStart(2,'0');
+  const dd   = String(hoy.getDate()).padStart(2,'0');
+  document.getElementById('lote-fecha').value = `${yyyy}-${mm}-${dd}`;
+
+  // Nº lote — async
+  document.getElementById('lote-num').value = '…';
+  const num = await loteGenNum(id);
+  document.getElementById('lote-num').value = num;
+
+  const dias = LOTE_VIDA_UTIL[id] || LOTE_VIDA_UTIL['default'];
+  document.getElementById('lote-dias').value = dias;
+
+  const qtyEl = document.getElementById('rb-qty');
+  document.getElementById('lote-qty').value = qtyEl ? (pf(qtyEl.value)||12) : 12;
+
+  document.getElementById('lote-notas').value = '';
+  loteCalcVenc();
+
+  document.getElementById('lote-modal').style.display = 'flex';
+}
+
+function loteCloseModal(){
+  document.getElementById('lote-modal').style.display = 'none';
+}
+
+function loteCalcVenc(){
+  const fechaVal = document.getElementById('lote-fecha').value;
+  const diasVal  = parseInt(document.getElementById('lote-dias').value) || 0;
+  if(!fechaVal || !diasVal){
+    document.getElementById('lote-venc-display').textContent = '—';
+    return;
+  }
+  const base = new Date(fechaVal + 'T12:00:00');
+  base.setDate(base.getDate() + diasVal);
+  document.getElementById('lote-venc-display').textContent =
+    base.toLocaleDateString('es-ES', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+}
+
+async function loteSave(){
+  const id      = document.getElementById('rb-selector')?.value;
+  const r       = recetas.find(x=>x.id===id);
+  if(!r) return;
+
+  const fecha   = document.getElementById('lote-fecha').value;
+  const loteNum = document.getElementById('lote-num').value.trim();
+  const qty     = parseInt(document.getElementById('lote-qty').value) || 0;
+  const dias    = parseInt(document.getElementById('lote-dias').value) || 0;
+  const notas   = document.getElementById('lote-notas').value.trim();
+
+  if(!fecha || !loteNum || !qty || !dias){
+    alert('Completa todos los campos obligatorios.');
+    return;
+  }
+
+  const vencBase = new Date(fecha + 'T12:00:00');
+  vencBase.setDate(vencBase.getDate() + dias);
+  const vencStr  = vencBase.toISOString().split('T')[0];
+
+  const lote = {
+    uid: Date.now(),
+    receta_id: id,
+    receta_nombre: r.nombre,
+    lote_num: loteNum,
+    fecha,
+    qty,
+    dias_vida: dias,
+    vencimiento: vencStr,
+    notas: notas || null
+  };
+
+  const btn = document.querySelector('#lote-modal .btn-p[onclick*="loteSave"]');
+  if(btn){ btn.disabled = true; btn.textContent = 'Guardando…'; }
+
+  const { error } = await _SB.from('lotes').insert(lote);
+
+  if(btn){ btn.disabled = false; btn.textContent = '✓ Guardar lote'; }
+
+  if(error){
+    alert('Error al guardar: ' + error.message);
+    return;
+  }
+
+  loteCloseModal();
+  renderLotesSection(id);
+}
+
+async function loteDelete(uid){
+  if(!confirm('¿Eliminar este lote del historial?')) return;
+  const { error } = await _SB.from('lotes').delete().eq('uid', uid);
+  if(error){ alert('Error al eliminar: ' + error.message); return; }
+  const id = document.getElementById('rb-selector')?.value;
+  renderLotesSection(id);
+}
+
+async function renderLotesSection(recetaId){
+  const sec = document.getElementById('rb-lotes-section');
+  if(!sec) return;
+
+  sec.innerHTML = '<div style="padding:12px 0;color:var(--muted);font-size:12px;font-family:Inter,sans-serif">Cargando lotes…</div>';
+
+  let lotes = [];
+  try {
+    const { data, error } = await _SB.from('lotes')
+      .select('*')
+      .eq('receta_id', recetaId)
+      .order('fecha', { ascending: false });
+    if(error) throw error;
+    lotes = data || [];
+  } catch(e){
+    sec.innerHTML = '<div style="padding:12px 0;color:#ef4444;font-size:12px;font-family:Inter,sans-serif">⚠ Error al cargar lotes: ' + e.message + '</div>';
+    return;
+  }
+
+  if(lotes.length === 0){
+    sec.innerHTML = '';
+    return;
+  }
+
+  const hoy = new Date(); hoy.setHours(0,0,0,0);
+
+  const filas = lotes.map(l => {
+    const vDate = new Date(l.vencimiento + 'T12:00:00');
+    vDate.setHours(0,0,0,0);
+    const diff  = Math.round((vDate - hoy) / 86400000);
+    let vencCls, vencLabel;
+    if(diff < 0){
+      vencCls = 'lote-venc-bad';
+      vencLabel = `VENCIDO hace ${Math.abs(diff)} d`;
+    } else if(diff <= 2){
+      vencCls = 'lote-venc-warn';
+      vencLabel = diff === 0 ? 'Vence HOY' : `Vence en ${diff} d`;
+    } else {
+      vencCls = 'lote-venc-ok';
+      vencLabel = `${diff} días`;
+    }
+    const [fy,fm,fd] = l.fecha.split('-');
+    const fechaProd = `${fd}/${fm}/${fy}`;
+    const [vy,vm,vd] = l.vencimiento.split('-');
+    const fechaVenc = `${vd}/${vm}/${vy}`;
+
+    return `<tr>
+      <td class="num">${l.lote_num}</td>
+      <td class="muted">${fechaProd}</td>
+      <td class="num">${l.qty} uds</td>
+      <td>${fechaVenc}</td>
+      <td><span class="${vencCls}">${vencLabel}</span></td>
+      <td class="muted" style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.notas||'—'}</td>
+      <td><button class="lote-del-btn" onclick="loteDelete(${l.uid})" title="Eliminar lote">🗑</button></td>
+    </tr>`;
+  }).join('');
+
+  sec.innerHTML = `
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="background:var(--surface2);padding:12px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)">📦 Historial de lotes — ${lotes.length} registros</span>
+        <button class="btn-p" onclick="loteOpenModal()" style="font-size:11px;padding:5px 14px;background:var(--verde);border-color:var(--verde)">+ Nuevo lote</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="lote-tbl">
+          <thead><tr>
+            <th>Nº Lote</th>
+            <th>Producción</th>
+            <th class="r">Cantidad</th>
+            <th>Vencimiento</th>
+            <th>Estado</th>
+            <th>Notas</th>
+            <th></th>
+          </tr></thead>
+          <tbody>${filas}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+// Renderizar lotes cada vez que se llama rbLoad
+(function(){
+  const _orig = window.rbLoad || rbLoad;
+  window.rbLoad = function(){
+    _orig();
+    const id = document.getElementById('rb-selector')?.value;
+    if(id) renderLotesSection(id);
+  };
+  const sel = document.getElementById('rb-selector');
+  if(sel) sel.setAttribute('onchange', 'window.rbLoad()');
+})();
+
+// Cerrar modal lote con Escape
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape' && document.getElementById('lote-modal').style.display==='flex')
+    loteCloseModal();
+});
 </script>
 </body>
 </html
